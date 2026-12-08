@@ -75,7 +75,7 @@ for s in \
   'Do not leave model assignment implicit.' \
   'orchestration strategy: phases, and what runs in parallel vs. sequentially' \
   'which agent / model handles each phase, and why' \
-  'the review / verification gate between phases'; do
+  'the completion check for the finished work'; do
   d=$(mk_fixture)
   grep -rlF -- "$s" "$d/rules" | while IFS= read -r f; do
     grep -vF -- "$s" "$f" >"$f.tmp" || true

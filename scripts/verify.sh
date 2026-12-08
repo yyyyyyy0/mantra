@@ -42,7 +42,7 @@ SENTINELS=(
   'grill before planning or implementing'
   'orchestration strategy: phases, and what runs in parallel vs. sequentially'
   'which agent / model handles each phase, and why (see `rules/pstack-models.md` and the Models line above)'
-  'the review / verification gate between phases'
+  'the completion check for the finished work'
 )
 DO_SECTION_HEADING='## Do without being asked'
 DO_SECTION_WORDS=(code-reviewer security-reviewer mob-critic sonnet)

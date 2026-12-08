@@ -76,7 +76,7 @@ pstack の上に乗る薄い層。ここに書いてあることだけが pstack
 - 役割ごとのモデルは `~/.claude/rules/pstack-models.md`（mantra が配る）に従う。`setup-pstack` は実行しない。その rule は mantra がコミットして配るもので、書き換えると live clone が汚れて deploy が止まる。
 - `poteto-agent` は入っていない。`general-purpose` で起動し、brief の先頭に「`<pstack>/skills/poteto-mode/SKILL.md` と、この nil-mode の 1 節に従う」と書く。
 - `-fast` と fast モードは使わない。
-- 計画には、フェーズ、並列か直列か、各フェーズのエージェントとモデルとその理由、フェーズ間の検証ゲートを書く（always-on の delegation.md と同じ）。
+- 計画には、フェーズ、並列か直列か、各フェーズのエージェントとモデルとその理由、完成したものへの完了チェックを書く。フェーズ間のゲートは、あとから戻せない所にだけ置く（always-on の delegation.md と同じ）。
 
 ### PR
 

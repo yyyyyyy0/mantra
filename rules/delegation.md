@@ -22,7 +22,7 @@ When the plan uses subagents, state these in the plan itself before execution:
 
 - orchestration strategy: phases, and what runs in parallel vs. sequentially
 - which agent / model handles each phase, and why (see `rules/pstack-models.md` and the Models line above)
-- the review / verification gate between phases
+- the completion check for the finished work; a gate between phases only where a mistake could not be undone later
 
 Do not leave model assignment implicit.
 
