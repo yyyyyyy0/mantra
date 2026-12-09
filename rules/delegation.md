@@ -8,7 +8,7 @@ The user wants subagents and reviews used without having to ask each time, at th
 - `grill-first`: for that work, if the done condition won't fit one sentence, the request lacks a target or success criterion, or 2+ options differ in ways the user would care about, grill before planning or implementing (see `nil-mode`). On a correction, choose a guardrail before adding rule text (same).
 - Plan first for that work: plan mode in the main session, or the `planner` agent. The built-in Plan agent and mantra's haiku `Explore` do not load these rules, so use `planner` or general-purpose when the rules matter.
 - Show the plan and wait for the user's OK only when it touches the high-risk list below (also after a grill). Otherwise show it and proceed.
-- Implementation beyond a few lines that a plan or spec fully describes goes to a sonnet general-purpose subagent; the main session plans, integrates, and checks the diff.
+- Implement in the main session by default. Delegate it to sonnet general-purpose subagents when independent parts can run in parallel and a plan or spec fully describes each; then integrate and check the diff. Why: 16 of 20 delegations needed rework (2026-11-10).
 - After a code change beyond a few lines (docs-only excluded), run `code-reviewer` on the diff before calling the work done, and fix its CRITICAL/HIGH findings.
 - Auth, secrets, billing, migrations, data integrity, CI config, or the user's live Claude config: run `mob-critic` on the plan (or the proposed change) before implementing and `security-reviewer` on the diff after (FM-AGENT-CRITIC).
 - Searches or research that would read many files go to a subagent, to keep the main context clean.
@@ -22,11 +22,9 @@ When the plan uses subagents, state these in the plan itself before execution:
 
 - orchestration strategy: phases, and what runs in parallel vs. sequentially
 - which agent / model handles each phase, and why (see `rules/pstack-models.md` and the Models line above)
-- the completion check for the finished work; a gate between phases only where a mistake could not be undone later
+- the completion check for the finished work; a gate between phases only where a mistake could not be undone
 
 Do not leave model assignment implicit.
-
-A plan of 3+ phases that uses no subagents says why in one line.
 
 ## Working with subagents
 
