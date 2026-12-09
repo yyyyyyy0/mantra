@@ -152,6 +152,6 @@
 
 | 日付 | 変えた行 | 変更前 | 根拠 | 戻し方 |
 |---|---|---|---|---|
-| 2026-12-09 | delegation.md「Implement in the main session by default…」 | 「Implementation beyond a few lines that a plan or spec fully describes goes to a sonnet general-purpose subagent; the main session plans, integrates, and checks the diff.」 | H2（MODERNIZATION_PLAN §8）。2026-11-10 の測定で、新しい順 20 件の委譲のうち 16 件に手直しが 1 往復以上あった（目安は半数以上）。8 週後の測定はまだ取っていない | 変更前の文に戻す |
+| 2026-12-09 | delegation.md「Implement in the main session by default…」 | 「Implementation beyond a few lines that a plan or spec fully describes goes to a sonnet general-purpose subagent; the main session plans, integrates, and checks the diff.」 | H2（MODERNIZATION_PLAN §8）。新しい順 20 件の委譲のうち、手直しが 1 往復以上あったのは 2026-11-10 の測定で 16 件、2026-12-09 の測定で 18 件（目安は半数以上）。12-09 の 18 件のうち 10 件はメインが自分で直したもので、レビューの軽い指摘への対応を多く含む | 変更前の文に戻す |
 | 2026-12-09 | delegation.md「A plan of 3+ phases that uses no subagents says why in one line.」を削除 | 同文 | 委譲を既定にしないので、使わない理由を書かせる意味がなくなった | 行を戻す |
 | 2026-12-09 | delegation.md の計画の項目「the completion check for the finished work…」 | 「the review / verification gate between phases」 | Anthropic の記事「Unhobbling agent harnesses」（2026-12-08）の、途中のレビューを完成時の 1 回に寄せる指針。mantra 側の測定はない | 変更前の文と verify.sh の番兵を戻す |
