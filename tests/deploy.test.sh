@@ -89,7 +89,7 @@ check "--init verified origin/main first" contains "$(cat "$TMP/init.out")" "ver
 check "live is at origin/main" test "$(live_head)" = "$(origin_head)"
 check "live HEAD is detached" test -z "$(git -C "$LIVE" branch --show-current)"
 check "rules linked to live" is_symlink_to "$HOME_DIR/.claude/rules" "$LIVE/rules"
-check "agents linked to live" is_symlink_to "$HOME_DIR/.claude/agents/planner.md" "$LIVE/agents/planner.md"
+check "agents linked to live" is_symlink_to "$HOME_DIR/.claude/agents/code-reviewer.md" "$LIVE/agents/code-reviewer.md"
 check "skills linked to live" is_symlink_to "$HOME_DIR/.claude/skills/nil-mode" "$LIVE/skills/nil-mode"
 c1=$(live_head)
 
@@ -113,9 +113,9 @@ out=$(deploy 2>&1)
 check "redeploy with no new commit installs nothing" contains "$out" "no changes needed"
 
 # --- a commit that fails verification must not be checked out --------------------
-sed -i.bak 's/^model: opus$/model: gpt/' "$TMP/work/agents/planner.md"
-rm -f -- "$TMP/work/agents/planner.md.bak"
-work_commit "break planner frontmatter"
+sed -i.bak 's/^model: sonnet$/model: gpt/' "$TMP/work/agents/code-reviewer.md"
+rm -f -- "$TMP/work/agents/code-reviewer.md.bak"
+work_commit "break code-reviewer frontmatter"
 before=$(snapshot "$HOME_DIR/.claude")
 set +e
 out=$(deploy 2>&1)
@@ -127,8 +127,8 @@ check "failing verification: old HEAD still checked out" test "$(live_head)" = "
 check "failing verification: live tree still clean" test -z "$(git -C "$LIVE" status --porcelain)"
 check "failing verification: ~/.claude untouched" test "$before" = "$(snapshot "$HOME_DIR/.claude")"
 
-git -C "$TMP/work" checkout -q "$c2" -- agents/planner.md
-work_commit "fix planner frontmatter"
+git -C "$TMP/work" checkout -q "$c2" -- agents/code-reviewer.md
+work_commit "fix code-reviewer frontmatter"
 c4=$(origin_head)
 deploy >/dev/null 2>&1
 check "fixed commit deploys" test "$(live_head)" = "$c4"

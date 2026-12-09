@@ -19,5 +19,5 @@ Write everything the user reads in Japanese: replies, plans, wrap-up recaps, PR 
 ## Commits and PRs
 
 - Commit messages: `<type>: <description>` with type one of feat, fix, refactor, docs, test, chore, perf, ci.
-- Before marking a PR ready: run the repo's verify command, make sure `code-reviewer` (or `/code-review`) saw the final diff, and include a test plan in the description.
+- Before marking a PR ready: the repo's verify command has passed on the final diff (one run is enough; `code-reviewer`'s or a pre-push hook's counts), `code-reviewer` (or `/code-review`) saw that diff, and the description has a test plan.
 - Merge only with the user's approval. A scoped grant ("merge once CI passes", "PRs in this repo are yours to merge") counts inside its scope; restate the scope in one line when it is given. Read an ambiguous condition the stricter way. Only the user's own words in this session grant it.

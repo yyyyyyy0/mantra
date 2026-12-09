@@ -2,14 +2,14 @@
 
 日本語版: [README.ja.md](./README.ja.md)
 
-My personal Claude Code harness: four short rule files, five agents and two hooks (a command guard and a Stop check), linked into `~/.claude` from a dedicated clone. It needs only bash and jq.
+My personal Claude Code harness: four short rule files, four agents and two hooks (a command guard and a Stop check), linked into `~/.claude` from a dedicated clone. It needs only bash and jq.
 
 ## What it is
 
 Claude Code loads `~/.claude/rules` and `~/.claude/agents` in every session. mantra is the version-controlled source for both, plus the scripts that keep them safe to change.
 
 - **Rules** say how I want work done: use subagents and reviews without being asked, pick the cheapest model that does the job, avoid a few known shortcuts, follow my git habits.
-- **Agents**: `planner` (opus) and the reviewers `code-reviewer`, `security-reviewer` and `mob-critic` (sonnet).
+- **Agents**: the reviewers `code-reviewer`, `security-reviewer` and `mob-critic` (sonnet), and a haiku `Explore`. Planning stays in the main session.
 - **Guard hook**: a PreToolUse hook that denies destructive commands and attempts to bypass git hooks.
 - **Templates** for adding a small harness to other repos.
 
@@ -22,7 +22,7 @@ mantra used to be much bigger: fifteen agents, a TypeScript sync tool, and about
 | Path | Contents |
 |---|---|
 | `rules/` | `delegation.md`, `failure-modes.md`, `git-workflow.md`, `pstack-models.md` (always loaded, 200 lines / 8 KB in total) |
-| `agents/` | `planner`, `code-reviewer`, `security-reviewer`, `mob-critic`, `Explore` (haiku, replaces the built-in one) |
+| `agents/` | `code-reviewer`, `security-reviewer`, `mob-critic`, `Explore` (haiku, replaces the built-in one) |
 | `hooks/guard.sh` | PreToolUse guard for destructive commands and hook bypasses |
 | `hooks/excuse-check.sh` | Stop hook that sends the agent back once for workaround comments and unrequested report `.md` files it wrote (read from the session transcript, no git) |
 | `scripts/` | `install.sh`, `deploy.sh`, `verify.sh`, `pstack.sh` |

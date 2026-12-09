@@ -2,14 +2,14 @@
 
 English: [README.md](./README.md)
 
-自分用の Claude Code ハーネスです。短いルール 4 ファイル、エージェント 5 体、フック 2 つ（コマンドガードと Stop チェック）を、専用の clone から `~/.claude` にリンクして使います。必要なのは bash と jq だけです。
+自分用の Claude Code ハーネスです。短いルール 4 ファイル、エージェント 4 体、フック 2 つ（コマンドガードと Stop チェック）を、専用の clone から `~/.claude` にリンクして使います。必要なのは bash と jq だけです。
 
 ## これは何か
 
 Claude Code は、セッションのたびに `~/.claude/rules` と `~/.claude/agents` を読み込みます。mantra はこの 2 つをバージョン管理するためのリポジトリで、安全に変更するためのスクリプトも含みます。
 
 - **ルール**: 自分の流儀を書いています。頼まなくてもサブエージェントやレビューを使うこと、足りる範囲でいちばん安いモデルを選ぶこと、よくある手抜きを避けること、git の作業手順。
-- **エージェント**: `planner`（opus）と、レビュー役の `code-reviewer`、`security-reviewer`、`mob-critic`（sonnet）。
+- **エージェント**: レビュー役の `code-reviewer`、`security-reviewer`、`mob-critic`（sonnet）と、haiku の `Explore`。計画はメインセッションが書く。
 - **ガードフック**: 破壊的なコマンドと、git フックの回避を拒否する PreToolUse フック。
 - **テンプレート**: ほかのリポジトリに小さなハーネスを入れるためのもの。
 
@@ -22,7 +22,7 @@ Claude Code は、セッションのたびに `~/.claude/rules` と `~/.claude/a
 | パス | 内容 |
 |---|---|
 | `rules/` | `delegation.md`、`failure-modes.md`、`git-workflow.md`、`pstack-models.md`（常時読み込み。合計 200 行・8KB まで） |
-| `agents/` | `planner`、`code-reviewer`、`security-reviewer`、`mob-critic`、`Explore`（haiku。組み込みの Explore を置き換える） |
+| `agents/` | `code-reviewer`、`security-reviewer`、`mob-critic`、`Explore`（haiku。組み込みの Explore を置き換える） |
 | `hooks/guard.sh` | 破壊的コマンドとフック回避を止める PreToolUse ガード |
 | `hooks/excuse-check.sh` | 回避・言い訳のコメントや報告用 `.md` を見つけたら、エージェントを 1 回だけ差し戻す Stop フック |
 | `scripts/` | `install.sh`、`deploy.sh`、`verify.sh`、`pstack.sh` |
