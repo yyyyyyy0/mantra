@@ -45,7 +45,7 @@ PIN_PATH=$(sed -n 's/^path=//p' "$LIVE/pstack/PIN")
 new_home() {
   local h="$TMP/$1"
   mkdir -p "$h/.mantra/generated/agents/web-search-modules" "$h/.mantra/generated/rules" "$h/.claude"
-  : >"$h/.mantra/generated/agents/planner.md"
+  : >"$h/.mantra/generated/agents/code-reviewer.md"
   : >"$h/.mantra/generated/agents/architect.md"
   : >"$h/.mantra/generated/agents/web-search-agent.md"
   : >"$h/.mantra/generated/agents/web-search-modules/x.md"
@@ -126,7 +126,7 @@ check "every agent symlink points into live/agents" test "$all_into_live" -eq 1
 check "web-search-agent.md preserved" test -f "$H/.claude/agents/web-search-agent.md" -a ! -L "$H/.claude/agents/web-search-agent.md"
 check "web-search-modules/ preserved" test -f "$H/.claude/agents/web-search-modules/x.md"
 check "legacy architect.md is gone" absent "$H/.claude/agents/architect.md"
-check "legacy planner.md is now the live symlink" is_symlink_to "$H/.claude/agents/planner.md" "$LIVE/agents/planner.md"
+check "legacy code-reviewer.md is now the live symlink" is_symlink_to "$H/.claude/agents/code-reviewer.md" "$LIVE/agents/code-reviewer.md"
 check "old generated dir is left untouched" test -f "$H/.mantra/generated/agents/architect.md"
 check "no settings.json created" absent "$H/.claude/settings.json"
 
@@ -150,12 +150,12 @@ check "unrelated dangling link is kept" test -L "$H/.claude/agents/foreign-dangl
 H="$TMP/backups"
 mkdir -p "$H/.claude/rules" "$H/.claude/agents"
 echo old >"$H/.claude/rules/old.md"
-echo mine >"$H/.claude/agents/planner.md"
+echo mine >"$H/.claude/agents/code-reviewer.md"
 install_in "$H" >/dev/null
 check "real rules dir moved to rules.bak-*" test -f "$(find "$H/.claude" -maxdepth 2 -path '*/rules.bak-*/old.md' | head -1)"
 check "rules is now a symlink to live/rules" is_symlink_to "$H/.claude/rules" "$LIVE/rules"
-check "real planner.md moved to planner.md.bak-*" test -n "$(find "$H/.claude/agents" -maxdepth 1 -name 'planner.md.bak-*' | head -1)"
-check "planner.md is now the live symlink" is_symlink_to "$H/.claude/agents/planner.md" "$LIVE/agents/planner.md"
+check "real code-reviewer.md moved to code-reviewer.md.bak-*" test -n "$(find "$H/.claude/agents" -maxdepth 1 -name 'code-reviewer.md.bak-*' | head -1)"
+check "code-reviewer.md is now the live symlink" is_symlink_to "$H/.claude/agents/code-reviewer.md" "$LIVE/agents/code-reviewer.md"
 before=$(snapshot "$H")
 install_in "$H" >/dev/null
 check "second run after backups changes nothing" test "$before" = "$(snapshot "$H")"

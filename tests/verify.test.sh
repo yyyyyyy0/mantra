@@ -148,14 +148,14 @@ check "unknown agent key only warns (exit 0)" test "$VRC" -eq 0
 check "unknown agent key is reported as WARN" contains "$VOUT" "WARN  d."
 
 d=$(mk_fixture)
-sed -i.bak 's/^name: planner$/name: other/' "$d/agents/planner.md"
-rm -f -- "$d/agents/planner.md.bak"
+sed -i.bak 's/^name: mob-critic$/name: other/' "$d/agents/mob-critic.md"
+rm -f -- "$d/agents/mob-critic.md.bak"
 run_verify "$d"
 expect_fail "agent name differs from filename" "name must equal"
 
 d=$(mk_fixture)
-sed -i.bak 's/^model: opus$/model: gpt/' "$d/agents/planner.md"
-rm -f -- "$d/agents/planner.md.bak"
+sed -i.bak 's/^model: sonnet$/model: gpt/' "$d/agents/code-reviewer.md"
+rm -f -- "$d/agents/code-reviewer.md.bak"
 run_verify "$d"
 expect_fail "agent with an unknown model" "model 'gpt'"
 
