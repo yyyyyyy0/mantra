@@ -36,8 +36,8 @@ mk_fixture() { # prints the fixture dir
   local d
   d=$(mktemp -d "$TMP/fx.XXXXXX")
   mkdir -p "$d/scripts" "$d/tests"
-  cp "$ROOT/scripts/verify.sh" "$d/scripts/"
-  cp -R "$ROOT/rules" "$ROOT/agents" "$ROOT/skills" "$d/"
+  cp "$ROOT/scripts/verify.sh" "$ROOT/scripts/codex-agents.sh" "$d/scripts/"
+  cp -R "$ROOT/rules" "$ROOT/agents" "$ROOT/skills" "$ROOT/codex" "$d/"
   mkdir -p "$d/pstack"
   cp "$ROOT/pstack/PIN" "$d/pstack/PIN"
   printf '#!/usr/bin/env bash\necho "ok.test.sh: 1 passed, 0 failed"\n' >"$d/tests/ok.test.sh"
@@ -308,6 +308,51 @@ mv "$d/skills/grilling/UPSTREAM" "$d/UPSTREAM.moved"
 printf '\nAn extra local line.\n' >>"$d/skills/grilling/SKILL.md"
 run_verify "$d"
 check "a skill without UPSTREAM is not compared" test "$VRC" -eq 0
+
+# --- k. codex/AGENTS.md --------------------------------------------------------------
+d=$(mk_fixture)
+run_verify "$d"
+check "pristine fixture reports codex/AGENTS.md" contains "$VOUT" "k. codex/AGENTS.md is up to date"
+
+d=$(mk_fixture)
+echo "- Edited by hand." >>"$d/codex/AGENTS.md"
+run_verify "$d"
+expect_fail "a hand-edited codex/AGENTS.md" "k. codex-agents.sh: codex/AGENTS.md is stale"
+
+d=$(mk_fixture)
+echo "- A new line in the preamble." >>"$d/codex/AGENTS.head.md"
+run_verify "$d"
+expect_fail "a source changed without regenerating" "k. codex-agents.sh: codex/AGENTS.md is stale"
+
+d=$(mk_fixture)
+mv "$d/codex/AGENTS.md" "$d/codex/AGENTS.moved"
+run_verify "$d"
+expect_fail "no codex/AGENTS.md" "k. codex-agents.sh: codex/AGENTS.md is missing"
+
+d=$(mk_fixture)
+mv "$d/scripts/codex-agents.sh" "$d/scripts/codex-agents.moved"
+run_verify "$d"
+expect_fail "no scripts/codex-agents.sh" "k. scripts/codex-agents.sh is missing"
+
+d=$(mk_fixture)
+run_verify "$d" CODEX_AGENTS_MAX_BYTES=100
+expect_fail "codex/AGENTS.md over Codex's size limit" "Codex reads at most 100"
+
+d=$(mk_fixture)
+ln -s AGENTS.md "$d/codex/AGENTS.link"
+run_verify "$d"
+expect_fail "a symlink inside codex/" "k. symlink under codex/: codex/AGENTS.link"
+
+# The generator writes what --check accepts, and --print writes nothing.
+d=$(mk_fixture)
+echo "- A new line in the preamble." >>"$d/codex/AGENTS.head.md"
+codex_before=$(cat "$d/codex/AGENTS.md")
+(cd "$d" && bash scripts/codex-agents.sh --print >/dev/null)
+check "codex-agents.sh --print writes nothing" test "$codex_before" = "$(cat "$d/codex/AGENTS.md")"
+(cd "$d" && bash scripts/codex-agents.sh >/dev/null)
+run_verify "$d"
+check "a regenerated codex/AGENTS.md passes" contains "$VOUT" "k. codex/AGENTS.md is up to date"
+check "the regenerated file has the new line" grep -Fxq -- "- A new line in the preamble." "$d/codex/AGENTS.md"
 
 # --- h. pstack/PIN -----------------------------------------------------------------
 d=$(mk_fixture)
