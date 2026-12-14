@@ -27,11 +27,11 @@ rules/failure-modes.md.
 USAGE
 }
 
-MODE=write
+MODE='write'
 case "${1:-}" in
   '') ;;
-  --check) MODE=check ;;
-  --print) MODE=print ;;
+  --check) MODE='check' ;;
+  --print) MODE='print' ;;
   -h | --help)
     usage
     exit 0
