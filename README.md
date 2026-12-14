@@ -25,7 +25,8 @@ mantra used to be much bigger: fifteen agents, a TypeScript sync tool, and about
 | `agents/` | `code-reviewer`, `security-reviewer`, `mob-critic`, `Explore` (haiku, replaces the built-in one) |
 | `hooks/guard.sh` | PreToolUse guard for destructive commands and hook bypasses |
 | `hooks/excuse-check.sh` | Stop hook that sends the agent back once for workaround comments and unrequested report `.md` files it wrote (read from the session transcript, no git) |
-| `scripts/` | `install.sh`, `deploy.sh`, `verify.sh`, `pstack.sh` |
+| `scripts/` | `install.sh`, `deploy.sh`, `verify.sh`, `pstack.sh`, `codex-agents.sh` |
+| `codex/` | `AGENTS.md`, the global instructions for Codex, built by `scripts/codex-agents.sh` from `AGENTS.head.md`, `rules/git-workflow.md` and `rules/failure-modes.md` |
 | `pstack/PIN` | Source and pinned commit of the pstack base |
 | `githooks/pre-push` | Runs `scripts/verify.sh` before a push |
 | `tests/` | Shell tests for the guard, `install.sh`, `deploy.sh`, `pstack.sh` and `verify.sh` |
@@ -47,6 +48,7 @@ This clones the live clone and then deploys it. `scripts/install.sh` does the li
 
 - `~/.claude/rules` becomes a symlink to `<live>/rules`.
 - `~/.claude/agents/` becomes a real directory with one symlink per mantra agent. Other agents already in it are kept.
+- When `~/.codex` exists, `~/.codex/AGENTS.md` becomes a symlink to `<live>/codex/AGENTS.md`. A real file there is moved to `AGENTS.md.bak-<time>`; a symlink to anywhere else is left alone. Nothing else under `~/.codex` is touched.
 - It supports `--dry-run`, is idempotent, and never edits `settings.json`.
 - It refuses to run from anything but the live clone (for the real `HOME`, only from `~/.mantra/live`).
 
@@ -96,6 +98,7 @@ It has no dependencies. It needs bash and jq; shellcheck is optional locally and
 - a few sentinel strings that must survive in `rules/`;
 - no relative `../` links in `rules/` or `agents/`;
 - agent frontmatter, and that agents do not set `hooks`, `mcpServers` or `permissionMode`;
+- that `codex/AGENTS.md` matches what `scripts/codex-agents.sh` builds (run it after changing a source) and fits Codex's 32 KiB limit;
 - the shell test suites in `tests/`;
 - shellcheck.
 

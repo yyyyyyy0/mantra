@@ -22,6 +22,8 @@
 #   j. every skills/<name>/UPSTREAM (a skill copied unmodified from another
 #      repo) has repo, commit (40 hex), path, blob (40 hex); SKILL.md hashes
 #      to that blob (git hash-object) and a LICENSE sits next to it
+#   k. codex/AGENTS.md is what scripts/codex-agents.sh builds from its sources
+#      and fits Codex's default 32 KiB limit; no symlink anywhere under codex/
 #
 # Check e is skipped (with a WARN) only when MANTRA_VERIFY_TOKEN matches the
 # contents of the file named by MANTRA_VERIFY_TOKEN_FILE. An outer verify.sh
@@ -569,6 +571,27 @@ check_pstack_vendor() {
   [ "$missing" -eq 1 ] || pass "i. pstack at $cur: $checked role/path/principle names exist"
 }
 
+# --- k. codex/AGENTS.md --------------------------------------------------------
+CODEX_AGENTS_MAX_BYTES=${CODEX_AGENTS_MAX_BYTES:-32768}
+check_codex_agents() {
+  local out bytes
+  check_no_symlinks codex k
+  if [ ! -f scripts/codex-agents.sh ]; then
+    fail "k. scripts/codex-agents.sh is missing"
+    return
+  fi
+  if ! out=$(bash scripts/codex-agents.sh --check 2>&1); then
+    fail "k. ${out:-scripts/codex-agents.sh --check failed}"
+    return
+  fi
+  bytes=$(wc -c <codex/AGENTS.md | tr -d ' ')
+  if [ "$bytes" -gt "$CODEX_AGENTS_MAX_BYTES" ]; then
+    fail "k. codex/AGENTS.md is $bytes bytes; Codex reads at most $CODEX_AGENTS_MAX_BYTES"
+    return
+  fi
+  pass "k. codex/AGENTS.md is up to date ($bytes bytes)"
+}
+
 # --- e. tests ----------------------------------------------------------------
 # True when MANTRA_VERIFY_TOKEN matches the file an outer verify.sh created.
 verify_token_ok() {
@@ -646,6 +669,7 @@ check_pin
 check_pstack_models
 check_pstack_vendor
 check_upstream_skills
+check_codex_agents
 check_tests
 check_shellcheck
 

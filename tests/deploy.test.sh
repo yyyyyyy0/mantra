@@ -49,7 +49,7 @@ GIT_ID=(-c user.name=test -c user.email=test@example.invalid -c commit.gpgsign=f
 # Throwaway origin: current working-tree files committed on main.
 SRC="$TMP/src"
 mkdir -p "$SRC"
-cp -R "$ROOT/agents" "$ROOT/rules" "$ROOT/scripts" "$ROOT/hooks" "$ROOT/skills" "$ROOT/pstack" "$SRC/"
+cp -R "$ROOT/agents" "$ROOT/rules" "$ROOT/scripts" "$ROOT/hooks" "$ROOT/skills" "$ROOT/pstack" "$ROOT/codex" "$SRC/"
 git init -q -b main "$SRC"
 git -C "$SRC" add -A
 git -C "$SRC" "${GIT_ID[@]}" commit -q -m "initial"

@@ -34,7 +34,7 @@ check() {
 # --- fixtures ----------------------------------------------------------------
 LIVE="$TMP/live"
 mkdir -p "$LIVE"
-cp -R "$ROOT/agents" "$ROOT/rules" "$ROOT/scripts" "$ROOT/skills" "$ROOT/pstack" "$LIVE/"
+cp -R "$ROOT/agents" "$ROOT/rules" "$ROOT/scripts" "$ROOT/skills" "$ROOT/pstack" "$ROOT/codex" "$LIVE/"
 agent_count=$(find "$LIVE/agents" -maxdepth 1 -name '*.md' | wc -l | tr -d ' ')
 skill_count=$(find "$LIVE/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
 SK1=$(find "$LIVE/skills" -mindepth 1 -maxdepth 1 -type d | sort | sed -n 1p | xargs basename)
@@ -498,6 +498,114 @@ git -C "$VEND/pstack/$PIN_COMMIT" config core.fsmonitor "$TMP/fsmon.sh"
 install_vendor "$H" "$VEND"
 check "pstack: core.fsmonitor in the checkout is not executed" absent "$TMP/pwned-fsmonitor"
 git -C "$VEND/pstack/$PIN_COMMIT" config --unset core.fsmonitor
+
+# --- codex -------------------------------------------------------------------
+H="$TMP/codex-none"
+mkdir -p "$H"
+install_rc "$H"
+check "codex: without ~/.codex the install succeeds" test "$IRC" -eq 0
+check "codex: ~/.codex is not created" absent "$H/.codex"
+check "codex: the skip is reported" contains "$IOUT" "Codex is not set up"
+
+H="$TMP/codex-real"
+mkdir -p "$H/.codex/skills/mine"
+echo "old instructions" >"$H/.codex/AGENTS.md"
+echo 'model = "x"' >"$H/.codex/config.toml"
+install_in "$H" >/dev/null
+codex_before=$(snapshot "$H/.codex")
+install_in "$H" --dry-run >/dev/null
+install_in "$H" >/dev/null
+check "codex: AGENTS.md is a symlink to live/codex/AGENTS.md" is_symlink_to "$H/.codex/AGENTS.md" "$LIVE/codex/AGENTS.md"
+check "codex: the link resolves to the generated file" cmp -s "$H/.codex/AGENTS.md" "$ROOT/codex/AGENTS.md"
+baks=$(find "$H/.codex" -maxdepth 1 -name 'AGENTS.md.bak-*' | wc -l | tr -d ' ')
+check "codex: the old real file is backed up once" test "$baks" -eq 1
+check "codex: the backup keeps the old content" grep -Fxq "old instructions" "$(find "$H/.codex" -maxdepth 1 -name 'AGENTS.md.bak-*' | sed -n 1p)"
+check "codex: config.toml is untouched" grep -Fxq 'model = "x"' "$H/.codex/config.toml"
+check "codex: skills/ is untouched" test -d "$H/.codex/skills/mine" -a ! -L "$H/.codex/skills/mine"
+check "codex: later runs change nothing" test "$codex_before" = "$(snapshot "$H/.codex")"
+install_rc "$H"
+check "codex: a later run reports no changes" contains "$IOUT" "no changes needed"
+
+# A link into live/codex under another name is ours to fix.
+ln -sfn "$LIVE/codex/OLD.md" "$H/.codex/AGENTS.md"
+install_in "$H" >/dev/null
+check "codex: a stale link into live/codex is relinked" is_symlink_to "$H/.codex/AGENTS.md" "$LIVE/codex/AGENTS.md"
+
+# The live checkout has no codex/AGENTS.md (the feature was retired, or an
+# older commit is checked out): our link is removed, nothing is created.
+mv "$LIVE/codex/AGENTS.md" "$TMP/codex-AGENTS.moved"
+install_rc "$H"
+check "codex: without the source the install still succeeds" test "$IRC" -eq 0
+check "codex: a dangling link into live/codex is removed" absent "$H/.codex/AGENTS.md"
+install_rc "$H"
+check "codex: the missing source is a warning" contains "$IOUT" "warning: $LIVE/codex/AGENTS.md is missing"
+check "codex: nothing is linked to a missing source" absent "$H/.codex/AGENTS.md"
+mv "$TMP/codex-AGENTS.moved" "$LIVE/codex/AGENTS.md"
+
+H="$TMP/codex-foreign"
+mkdir -p "$H/.codex"
+echo "someone else's" >"$TMP/foreign-agents.md"
+ln -s "$TMP/foreign-agents.md" "$H/.codex/AGENTS.md"
+install_rc "$H"
+check "codex: a symlink to elsewhere leaves the exit code 0" test "$IRC" -eq 0
+check "codex: a symlink to elsewhere is left alone" is_symlink_to "$H/.codex/AGENTS.md" "$TMP/foreign-agents.md"
+check "codex: the foreign link is reported" contains "$IOUT" "not to the live clone; left alone"
+
+# AGENTS.md is a directory: moved aside like any other real entry.
+H="$TMP/codex-dir"
+mkdir -p "$H/.codex/AGENTS.md"
+echo "inside" >"$H/.codex/AGENTS.md/note"
+install_in "$H" >/dev/null
+check "codex: a directory named AGENTS.md is replaced by the link" is_symlink_to "$H/.codex/AGENTS.md" "$LIVE/codex/AGENTS.md"
+check "codex: the directory is kept as a backup" test -f "$(find "$H/.codex" -maxdepth 1 -name 'AGENTS.md.bak-*' | sed -n 1p)/note"
+
+# ~/.codex is itself a symlink to a directory (a dotfiles setup).
+H="$TMP/codex-linked-home"
+mkdir -p "$H" "$TMP/codex-elsewhere"
+ln -s "$TMP/codex-elsewhere" "$H/.codex"
+install_in "$H" >/dev/null
+check "codex: a symlinked ~/.codex gets the link" is_symlink_to "$TMP/codex-elsewhere/AGENTS.md" "$LIVE/codex/AGENTS.md"
+check "codex: a symlinked ~/.codex stays a symlink" test -L "$H/.codex"
+
+H="$TMP/codex-broken-home"
+mkdir -p "$H"
+ln -s "$TMP/codex-nowhere" "$H/.codex"
+install_rc "$H"
+check "codex: a dangling ~/.codex is skipped (exit 0)" test "$IRC" -eq 0
+check "codex: a dangling ~/.codex is not followed" absent "$TMP/codex-nowhere"
+
+# A ~/.codex that cannot be written must not fail the run: ~/.claude is
+# already installed, and deploy.sh rolls the live clone back on a failure.
+if [ "$(id -u)" -ne 0 ]; then
+  H="$TMP/codex-readonly"
+  mkdir -p "$H/.codex"
+  echo "old instructions" >"$H/.codex/AGENTS.md"
+  chmod 555 "$H/.codex"
+  install_rc "$H"
+  chmod 755 "$H/.codex"
+  check "codex: an unwritable ~/.codex leaves the exit code 0" test "$IRC" -eq 0
+  check "codex: an unwritable ~/.codex is a warning" contains "$IOUT" "warning: could not link $H/.codex/AGENTS.md"
+  check "codex: an unwritable ~/.codex keeps its file" grep -Fxq "old instructions" "$H/.codex/AGENTS.md"
+  check "codex: ~/.claude is installed all the same" is_symlink_to "$H/.claude/rules" "$LIVE/rules"
+
+  # The same with a directory named AGENTS.md: nothing may be linked inside it.
+  H="$TMP/codex-readonly-dir"
+  mkdir -p "$H/.codex/AGENTS.md"
+  chmod 555 "$H/.codex"
+  install_rc "$H"
+  chmod 755 "$H/.codex"
+  check "codex: an unmovable AGENTS.md directory leaves the exit code 0" test "$IRC" -eq 0
+  check "codex: an unmovable AGENTS.md directory is a warning" contains "$IOUT" "warning: could not link $H/.codex/AGENTS.md"
+  check "codex: nothing is linked inside the AGENTS.md directory" absent "$H/.codex/AGENTS.md/AGENTS.md"
+fi
+
+H="$TMP/codex-dry"
+mkdir -p "$H/.codex"
+echo "old instructions" >"$H/.codex/AGENTS.md"
+codex_before=$(snapshot "$H/.codex")
+install_rc "$H" --dry-run
+check "codex: --dry-run changes nothing under ~/.codex" test "$codex_before" = "$(snapshot "$H/.codex")"
+check "codex: --dry-run announces the link" contains "$IOUT" "[dry-run] link: $H/.codex/AGENTS.md"
 
 # --- fresh HOME --------------------------------------------------------------
 H="$TMP/fresh"

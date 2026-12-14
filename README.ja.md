@@ -25,7 +25,8 @@ Claude Code は、セッションのたびに `~/.claude/rules` と `~/.claude/a
 | `agents/` | `code-reviewer`、`security-reviewer`、`mob-critic`、`Explore`（haiku。組み込みの Explore を置き換える） |
 | `hooks/guard.sh` | 破壊的コマンドとフック回避を止める PreToolUse ガード |
 | `hooks/excuse-check.sh` | 回避・言い訳のコメントや報告用 `.md` を見つけたら、エージェントを 1 回だけ差し戻す Stop フック |
-| `scripts/` | `install.sh`、`deploy.sh`、`verify.sh`、`pstack.sh` |
+| `scripts/` | `install.sh`、`deploy.sh`、`verify.sh`、`pstack.sh`、`codex-agents.sh` |
+| `codex/` | Codex のグローバル指示 `AGENTS.md`。`scripts/codex-agents.sh` が `AGENTS.head.md`、`rules/git-workflow.md`、`rules/failure-modes.md` から生成する |
 | `pstack/PIN` | 土台にする pstack の取得元と固定コミット |
 | `githooks/pre-push` | push の前に `scripts/verify.sh` を実行 |
 | `tests/` | ガード、`install.sh`、`deploy.sh`、`pstack.sh`、`verify.sh` のシェルテスト |
@@ -47,6 +48,7 @@ scripts/deploy.sh --init
 
 - `~/.claude/rules` は、`<live>/rules` へのシンボリックリンクになります。
 - `~/.claude/agents/` は実ディレクトリになり、mantra のエージェントごとに 1 本ずつリンクが入ります。すでにあるほかのエージェントはそのまま残ります。
+- `~/.codex` があるときは、`~/.codex/AGENTS.md` が `<live>/codex/AGENTS.md` へのシンボリックリンクになります。実ファイルがあれば `AGENTS.md.bak-<時刻>` に退避し、ほかの場所を指すリンクには触れません。`~/.codex` のほかのファイルは変えません。
 - `--dry-run` があります。何度実行しても結果は同じで、`settings.json` は書き換えません。
 - ライブ用の clone 以外からは実行できません（本物の HOME では `~/.mantra/live` からだけです）。
 
@@ -96,6 +98,7 @@ npm run verify    # bash scripts/verify.sh と同じ
 - `rules/` に必ず残す文言（番兵）
 - `rules/` と `agents/` に `../` 形式の相対リンクがないこと
 - エージェントの frontmatter。`hooks`、`mcpServers`、`permissionMode` を使っていないこと
+- `codex/AGENTS.md` が `scripts/codex-agents.sh` の生成結果と一致し（元のファイルを変えたら実行し直します）、Codex の上限 32KiB に収まること
 - `tests/` のシェルテスト
 - shellcheck
 

@@ -18,6 +18,10 @@
 #   ${MANTRA_VENDOR:-~/.mantra/vendor}/pstack/current, or is installed but does
 #   not match the pin (symlinked checkout, modified tracked files); run
 #   scripts/pstack.sh.
+# - ~/.codex/AGENTS.md -> symlink to <live>/codex/AGENTS.md, only when
+#   ~/.codex exists (Codex is set up). A real file there is moved aside like
+#   any other; a symlink that points anywhere but the live clone is left
+#   alone. Nothing else under ~/.codex is touched (config.toml, skills, ...).
 # - settings.json is never modified.
 #
 # Must be run from the live clone itself (MANTRA_LIVE, default
@@ -39,8 +43,8 @@ usage() {
 Usage: scripts/install.sh [--dry-run]
 
 Links ~/.claude/rules, ~/.claude/agents/*.md and ~/.claude/skills/<name> to
-the live clone (MANTRA_LIVE, default ~/.mantra/live). Run it from that clone
-only.
+the live clone (MANTRA_LIVE, default ~/.mantra/live), and ~/.codex/AGENTS.md
+when ~/.codex exists. Run it from that clone only.
 USAGE
 }
 
@@ -95,6 +99,8 @@ AGENTS_DST="$CLAUDE_DIR/agents"
 STAGING="$CLAUDE_DIR/agents.migrating"
 SKILLS_DST="$CLAUDE_DIR/skills"
 SKILLS_BAK="$CLAUDE_DIR/skills.bak"
+CODEX_DIR="$HOME/.codex"
+CODEX_DST="$CODEX_DIR/AGENTS.md"
 TS=$(date +%Y%m%d-%H%M%S)
 CHANGES=0
 CONFLICTS=0
@@ -215,7 +221,9 @@ ensure_link() {
       ;;
     file)
       bak=$(backup_name "$dst")
-      act "backup: $dst -> $bak" mv "$dst" "$bak"
+      # Stop here if the move fails: with the old entry still in place, ln
+      # would fail on a file but link INSIDE a directory of that name.
+      act "backup: $dst -> $bak" mv "$dst" "$bak" || return 1
       act "link: $dst -> $src" ln -s "$src" "$dst"
       ;;
     *)
@@ -443,6 +451,48 @@ check_pstack() {
   fi
 }
 check_pstack
+
+# --- codex -------------------------------------------------------------------
+# The last change install.sh makes, and skipped when a skill conflict is about
+# to fail the run: deploy.sh rolls the live clone back after a failed install,
+# and the previous checkout may have no codex/AGENTS.md for the link to point
+# at. Nothing here fails the run: a link that cannot be made is a warning,
+# because ~/.claude is already installed by now.
+install_codex() {
+  local src="$LIVE/codex/AGENTS.md" want="$LIVE_LINK/codex/AGENTS.md" cur
+  if [ ! -d "$CODEX_DIR" ]; then
+    echo "skip: $CODEX_DIR does not exist (Codex is not set up)"
+    return 0
+  fi
+  if [ -L "$CODEX_DST" ]; then
+    cur=$(readlink "$CODEX_DST")
+    case "$cur" in
+      "$LIVE_LINK"/codex/* | "$LIVE"/codex/*) ;;
+      *)
+        echo "note: $CODEX_DST is a symlink to $cur, not to the live clone; left alone"
+        return 0
+        ;;
+    esac
+    if [ ! -f "$src" ]; then
+      if ! act "remove retired codex link: $CODEX_DST -> $cur" unlink "$CODEX_DST"; then
+        echo "warning: could not remove $CODEX_DST" >&2
+      fi
+      return 0
+    fi
+  fi
+  if [ ! -f "$src" ]; then
+    echo "warning: $want is missing; $CODEX_DST was not linked"
+    return 0
+  fi
+  if [ "$CONFLICTS" -gt 0 ]; then
+    echo "skip: $CODEX_DST was not linked because of the conflicts above"
+    return 0
+  fi
+  if ! ensure_link "$CODEX_DST" "$want"; then
+    echo "warning: could not link $CODEX_DST; fix the cause and run install.sh again" >&2
+  fi
+}
+install_codex
 
 echo "note: settings.json is never modified; register hooks/guard.sh there by hand."
 if [ "$CHANGES" -eq 0 ]; then
