@@ -95,7 +95,7 @@ pstack の上に乗る薄い層。ここに書いてあることだけが pstack
 
 2026-10-15〜11-04 の mob-critic 29 回の仕分けでは、High・Medium の指摘の 77% が本物で、外れは 1% でした。29 回中 24 回で、影響が大きく親が気づいていなかった問題を見つけています。一方で、22% は根拠の薄い推測、実行で確かめた指摘は 3% ほどで、28 回は既定に反して opus で動いていました。これに合わせて次のようにする。
 
-- 実装前の計画には mob-critic を使う（always-on の FM-AGENT-CRITIC）。モデルは既定の sonnet。opus を渡すのは、取り返しのつかない変更・ライブ設定・データ移行のときだけで、理由を書く。
+- リスクの高い変更の計画には mob-critic を使う（対象は `rules/delegation.md` の一覧、always-on の FM-AGENT-CRITIC）。モデルは既定の sonnet。opus を渡すのは、取り返しのつかない変更・ライブ設定・データ移行のときだけで、理由を書く。
 - 判定（`Verdict:`）ではなく指摘を読む。High を採る前に、根拠の file:line を自分で開くか、コマンドを走らせて確かめる。UNVERIFIED の指摘は、確かめ方が書いてあるものだけ確かめ、残りは捨てる。
 - 揉めている設計の diff を出す前には、pstack の `interrogate` を使う（実行で証明できた指摘だけが残る）。パネルは `rules/pstack-models.md` の `interrogate reviewers`。
 - 日常の diff は code-reviewer、セキュリティは security-reviewer のまま。

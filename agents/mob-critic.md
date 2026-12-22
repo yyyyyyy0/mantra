@@ -1,6 +1,6 @@
 ---
 name: mob-critic
-description: Adversarial challenge of a plan, design or decision before implementation, covering hidden assumptions, failure modes, edge cases, rollback gaps and safer alternatives. Default model is sonnet; the caller may pass model opus for high-stakes reviews. Required for auth, secrets, migrations, data integrity, CI config and live user config changes. Read-only.
+description: Adversarial challenge of a plan, design or decision before implementation, covering hidden assumptions, failure modes, edge cases, rollback gaps and safer alternatives. Default model is sonnet; the caller may pass model opus for high-stakes reviews. Required for auth, secrets, billing, migrations, data integrity, CI config and live user config changes. Read-only.
 tools: [Read, Grep, Glob]
 model: sonnet
 ---
